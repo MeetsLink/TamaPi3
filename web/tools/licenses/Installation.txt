@@ -1,0 +1,41 @@
+构建与安装自己的 TamaPi³ 固件
+
+适用于 Waveshare ESP32-S3-Touch-LCD-1.54，16 MiB 闪存。项目源码包的 REBUILD.md 记录了构建过程。安装修改版无需服务端授权或项目签名密钥。本项目配置未启用安全启动或闪存加密。已另行启用这些功能的设备不适用以下刷写流程。
+
+一、准备
+
+从「开源说明」下载与设备版本对应的项目源码，解压到本地。重建网页编译器还需要配套的 GNU 工具链源码包。原版游戏与个人存档不参与固件构建。
+
+在 Linux 或 WSL 中，从项目源码根目录运行以下命令。首次运行需要联网获取 ESP-IDF、Xtensa 工具和组件。
+
+python3 tools/setup-idf.py
+python3 tools/build-launcher.py
+
+修改 firmware/main 下的代码后再次运行第二条命令。构建结果位于 artifacts/launcher 下。设备安装本身不需要网页编译器。
+
+二、安装
+
+先备份存档和重要数据，退出游戏并关闭占用串口的程序。使用 USB 数据线连接开发板，确认串口对应目标板。下面的 /dev/ttyACM0 是示例。WSL 未映射 USB 时，可将构建结果复制到连接开发板的电脑上使用 esptool。
+
+在 Linux 中进入 artifacts/launcher 目录。使用项目安装的 esptool，配置好串口路径。
+
+PORT=/dev/ttyACM0
+PY="$HOME/.cache/tamapi3/python/bin/python"
+
+已使用本项目相同分区布局的设备，只更新启动器。
+
+"$PY" -m esptool --chip esp32s3 --port "$PORT" write_flash 0x10000 tamapi3.bin
+
+全新板首次安装会覆盖出厂系统。请先备份整片 16 MiB 闪存，并确认备份文件妥善保存。以下备份文件名应选择尚未使用的名称。
+
+"$PY" -m esptool --chip esp32s3 --port "$PORT" read_flash 0 0x1000000 factory-backup.bin
+
+核对备份结果后再执行首次写入。
+
+"$PY" -m esptool --chip esp32s3 --port "$PORT" write_flash 0x0 bootloader.bin 0x8000 partition-table.bin 0xe000 ota_data_initial.bin 0x10000 tamapi3.bin
+
+写入和校验期间保持供电，不要拔线。成功后检查设备是否自动返回机型列表。如果校验完成后设备没有重启，拔下 USB 数据线，等待 3 秒后重新连接。若需回退，在相同分区布局下重新写入原版本的启动器。整片闪存备份仅用于恢复原板，会覆盖板内配置，不包含 SD 卡。
+
+三、源码与许可
+
+站内「开源说明」提供版本源码和许可原文。离线交付请同时保留项目与 GNU 源码包、安装说明和对应许可。用户可依据适用许可证修改和重新安装。

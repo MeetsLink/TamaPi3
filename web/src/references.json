@@ -1,0 +1,51 @@
+{
+  "197d9aa7c5f0bea21b2f6f8d1ce53de5fee09cfba708731b5380c68dee255444": {
+    "name": "TamaTown Tama-Go",
+    "elf": "4c5a6ee861e1b41dc88c5be1eff6e925fb5da1abec03997c3df70f860ca0aebc",
+    "bytes": 26548,
+    "memory": 31592,
+    "manifest": "cbb53a701b23872e59de339d6ad2c1ffe1b57cb9585f2e4eec04ccfba4f74aed"
+  },
+  "1d6ffd9390286533320ae2d331a9a89292b736a3f3f68b214aeccec295e273ea": {
+    "name": "iD L v050 2011-02-24",
+    "elf": "c7ed852475285eb0b7ba18dcad9cfbfcda191e785648d662e1f49b477d06762c",
+    "bytes": 4511432,
+    "memory": 4459368,
+    "manifest": "5d1cba010c7ec8dfe13d7e6e16b0a441bdea4d6f4ba24765e24c93211db0eea9"
+  },
+  "8d4ecee25e0759fcb958e81d8ed98f2457a65698c0c0a97a330b0743170b13b9": {
+    "name": "Tamagotchi 4U+ v004",
+    "elf": "1ce73302545141e965012b4315ab01ed0280988df60800571fa54aa7e27f0210",
+    "bytes": 6215376,
+    "memory": 6141732,
+    "manifest": "57326b360444bec284f50454cbeaecfa0b0106b6da5bb8676a835ad4b8dc33cc"
+  },
+  "d24de38bac50a9818123a298816c54499d669c60e5c8205f2031a26bf89be192": {
+    "name": "Tamagotchi 4U v001",
+    "elf": "ea81651d449b1eef3e3f865ec43885f0017c13cafe41fa9f5babe15edd88dfb3",
+    "bytes": 5149548,
+    "memory": 5088096,
+    "manifest": "c22708274a882ce999404c8bf47de37ff05a0c813022fa5282ce0e5a05d79196"
+  },
+  "e3054306795f50ce653412a559a7fe5185c9ea366b23792286ae9b51736d5742": {
+    "name": "Plus Color v040 ZH r6",
+    "elf": "a9b2bcb23104eac0ad5cacbc781f640309234e0680efeece04f6cbbbfaf751a6",
+    "bytes": 3078468,
+    "memory": 3041907,
+    "manifest": "650a3508069b6e4697959e900066ac53b372c8cbe5b30641c9bdd96c38b8a2f0"
+  },
+  "eadbfb3db63894dc5c84e7979ffb3405146a37f62836c139f865a22e8fbcc574": {
+    "name": "iD L Princess Spacy v055",
+    "elf": "0ed601a801a8f0c8596f7390d58e1db81bd247f44db610039f59341e4c33668a",
+    "bytes": 4312240,
+    "memory": 4272932,
+    "manifest": "a00ec917cd6ea012efc8cb1ac57221e93c1232f3301dc6d832603c536cd2cfab"
+  },
+  "fd315af00f99b4acdf73a2b1670c9bdfdb5776c994ba7a03e853fd6688fc4d8c": {
+    "name": "iD L 15th Anniversary v054",
+    "elf": "3e6e1fb9361b93310f49f3c2f4547170b09aac47bf7c1dd758d2dfc8ab1c7cd3",
+    "bytes": 4303388,
+    "memory": 4264888,
+    "manifest": "2ddfd142e5e27dd7568b7ceaeaad0a38889c4a13a70dc055776de54d51c2425d"
+  }
+}

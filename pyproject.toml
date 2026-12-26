@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tamapi3-converter"
+version = "0.1.0"
+description = "Offline S1C33 PE firmware translation and Tama-Go game packaging"
+requires-python = ">=3.10"
+license = {text = "GPL-3.0-only"}
+
+[project.scripts]
+tamaconv = "converter.cli:main"
+
+[tool.setuptools]
+packages = ["converter"]
+
+[tool.setuptools.data-files]
+"share/tamapi3/include" = ["include/*.h"]
+"share/tamapi3/runtime" = ["runtime/*.c", "runtime/*.h"]
+"share/tamapi3/third_party/paramix/core" = ["third_party/paramix/core/*.c", "third_party/paramix/core/*.h", "third_party/paramix/core/LICENSE-tamaemu"]
+"share/tamapi3/tools" = ["tools/reference_runner.c", "tools/discovery_entry.c", "tools/tamago_runner.c"]

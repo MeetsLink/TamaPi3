@@ -1,0 +1,74 @@
+name: Publish TamaPi3 website
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '正式发布的标签，例如 v1.0'
+        required: true
+        type: string
+
+concurrency:
+  group: tamapi3-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the published website and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "Expected v1.0 or v1.0.1"; exit 1; }
+          status="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')"
+          [[ "$status" == false ]] || { echo "Expected a stable public release"; exit 1; }
+          version="${TAG#v}"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" \
+            -p "TamaPi3-web-$version-static.zip" -p "TamaPi3-$version-SHA256SUMS.txt"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Verify and extract the site
+        shell: python
+        run: |
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+
+          version = os.environ['VERSION']
+          website = Path(f'TamaPi3-web-{version}-static.zip')
+          sums = Path(f'TamaPi3-{version}-SHA256SUMS.txt').read_text().splitlines()
+          matches = [digest for digest, name in map(str.split, sums) if name == website.name]
+          if matches != [sha256(website.read_bytes()).hexdigest()]:
+              raise SystemExit('Missing or invalid website checksum')
+          with ZipFile(website) as archive:
+              if not {'index.html', 'release/index.json', 'release/launcher.tpfw'} <= set(archive.namelist()):
+                  raise SystemExit('Incomplete TamaPi3 static site')
+              archive.extractall('site')
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

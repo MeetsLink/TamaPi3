@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="./mark.svg">
+<title>TamaPi³ · 设备助手</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="./mark.svg" alt="">TamaPi<sup>3</sup></div>
+  <nav aria-label="工具">
+    <button data-view="flash" aria-pressed="true"><i data-lucide="cpu"></i>刷固件</button>
+    <button data-view="build"><i data-lucide="download"></i>安装游戏</button>
+    <button data-view="manage"><i data-lucide="library"></i>管理游戏</button>
+  </nav>
+  <button id="connection"><b></b><span>未连接</span></button>
+  <a id="back-to-tools" href="#" hidden><i data-lucide="arrow-left"></i>返回设备助手</a>
+</div></header>
+<main id="tools" class="wrap">
+ <div id="warning" hidden></div>
+ <section id="walk" hidden aria-labelledby="walk-title">
+  <div class="walk-bar">
+   <button id="walk-back"><i data-lucide="arrow-left"></i><span>上一步</span></button>
+   <div id="walk-track" aria-hidden="true"></div>
+   <button id="walk-exit">退出教程<i data-lucide="x"></i></button>
+  </div>
+  <div class="walk-content">
+   <div class="walk-copy" aria-live="polite" aria-atomic="true">
+    <small id="walk-step"></small>
+    <h1 id="walk-title" tabindex="-1"></h1>
+    <p id="walk-task"></p>
+   </div>
+   <button id="walk-photo" hidden></button>
+   <p id="walk-note" hidden></p>
+   <div id="walk-controls"></div>
+   <button id="walk-ble" class="text" hidden><i data-lucide="bluetooth"></i>蓝牙连接</button>
+   <div id="walk-status"></div>
+   <div class="walk-actions">
+    <button id="walk-next"><span></span><i data-lucide="arrow-right"></i></button>
+    <button id="walk-help" hidden></button>
+   </div>
+   <details id="walk-more" hidden><summary></summary><p></p></details>
+  </div>
+ </section>
+ <section id="flash">
+  <div class="hero">
+   <img class="board" src="./device.svg" alt="顶部有三颗按键、底部连接 USB 数据线的开发板">
+   <h1>连接你的开发板</h1>
+   <p id="intro">用 USB 数据线连接电脑，<span>然后选择 ESP32-S3 的串口。</span></p>
+   <div id="summary" hidden></div>
+   <button id="connect" class="primary"><i data-lucide="usb"></i><i class="repeat" data-lucide="refresh-cw"></i><span>连接设备</span><i data-lucide="arrow-right"></i></button>
+   <div class="connection-options"><button data-ble class="text" hidden><i data-lucide="bluetooth"></i>蓝牙连接</button>
+   <button id="first" class="text">新开发板首次安装<i data-lucide="chevron-right"></i></button></div>
+   <button id="bt-settings" class="text" hidden>设备设置与连接</button>
+  </div>
+  <section id="flash-panel" hidden aria-labelledby="panel-title">
+   <button id="panel-back" class="text"><i data-lucide="arrow-left"></i>返回</button>
+   <h1 id="panel-title" tabindex="-1">固件与备份</h1>
+   <article>
+    <div class="heading"><span class="icon"><i data-lucide="package-open"></i></span><h2>启动器固件</h2><span class="pill" id="version">读取中</span></div>
+    <div class="line"><span id="origin">网页随附版本</span><button id="choose" class="text">选择本地固件</button></div>
+    <input type="file" id="fw" accept=".tpfw" hidden>
+    <div class="panel-links">
+     <a id="download" href="./release/launcher.tpfw" download="TamaPi3.tpfw"><i data-lucide="download"></i>下载固件包</a>
+     <a href="#notices">源码与许可</a>
+     <button data-guide="changes">更新日志</button>
+     <button data-guide="compat">兼容性列表</button>
+    </div>
+   </article>
+  <article id="backups" hidden>
+   <div class="heading"><span class="icon"><i data-lucide="hard-drive"></i></span><h2>首次安装备份</h2><span id="backup-count" class="pill"></span></div>
+   <p id="backup-note">备份仅能恢复到原开发板，SD 卡不受影响。</p>
+   <p class="backup-reminder"><strong>清除浏览器的站点数据会删除这里的自动备份。</strong>建议将备份文件下载到电脑并妥善保存。</p>
+   <div id="backup-list"></div>
+  </article>
+   <button id="restore-file"><i data-lucide="rotate-ccw"></i>从文件恢复原系统</button>
+   <input type="file" id="image-file" accept=".bin" hidden>
+  </section>
+ </section>
+ <section id="build" hidden>
+  <article>
+   <div class="heading"><span class="icon"><i data-lucide="download"></i></span><h1>安装游戏</h1></div>
+   <p>请将 SD 卡插入开发板，无需读卡器。<span id="install-link">用 USB 数据线连接电脑。</span> <button data-ble class="text" hidden>蓝牙连接</button></p>
+   <div id="game-files">
+   <button id="drop"><i data-lucide="file-up"></i><strong>选择或拖入游戏文件</strong><span>可一次添加多个 .bin 或 .rom 文件</span></button>
+   <input type="file" id="rom" multiple accept=".bin,.rom" hidden>
+   <div id="selection" hidden>
+    <div class="line"><strong id="selection-title"></strong><button type="button" id="clear-roms" class="text">清空列表</button></div>
+    <div id="rom-list" role="list" aria-labelledby="selection-title"></div>
+   </div>
+   <p id="experimental-note" hidden>实验版会先检查能否启动，部分场景可能无法运行。存档按版本分开保存。安装前请先更新启动器。</p>
+   <p id="file-notice" role="status" hidden></p>
+   <div id="chiprow" hidden>
+    <button id="pick-chips" class="text"><i data-lucide="circuit-board"></i>添加 Tama-Go 芯片</button>
+    <small id="chip-count">可选</small>
+    <button id="remove-chips" class="text" hidden>清空</button>
+    <input type="file" id="chips" multiple accept=".bin,.rom" hidden>
+   </div>
+   <div class="actions install-actions">
+    <small id="usb-note" role="status">支持 iD L、4U、4U+、Plus Color 和 Tama-Go</small>
+    <button class="primary" id="install-usb"><i data-lucide="usb"></i><i data-lucide="bluetooth"></i><span>安装到设备</span></button>
+    <button id="cancel" hidden>取消</button>
+   </div>
+   <progress id="usb-progress" aria-label="安装进度" max="100" value="0" hidden></progress>
+   </div>
+   <details id="advanced">
+    <summary>高级选项<i data-lucide="chevron-right"></i></summary>
+    <div class="pair" id="exports">
+     <div><div class="heading"><i data-lucide="memory-stick"></i><h2>SD 卡安装</h2></div>
+      <p>将开发板关机，取出 SD 卡，用读卡器连接电脑。将 ZIP 解压到卡根目录，合并 games 文件夹，再把卡插回开发板并开机。</p>
+      <button id="sd" class="text"><i data-lucide="download"></i>下载 SD 卡游戏包</button></div>
+     <div><div class="heading"><i data-lucide="wifi"></i><h2>手机热点安装</h2></div>
+      <p><span id="phone-unzip" hidden>下载后先解压，逐个安装。</span>将文件保存到手机，打开设备的「通过手机设置」，扫码后进入「游戏」安装。</p>
+      <button id="phone" class="text"><i data-lucide="download"></i>下载手机游戏包</button></div>
+    </div>
+   </details>
+  </article>
+ </section>
+ <section id="manage" hidden>
+  <article class="inventory">
+    <div class="heading">
+     <h1>游戏与存档</h1>
+     <div id="library-connect" role="group" aria-label="连接开发板">
+      <button id="reload" class="text"><i data-lucide="usb"></i><span>USB 连接</span></button>
+      <button data-ble hidden class="text"><i data-lucide="bluetooth"></i>蓝牙连接</button>
+     </div>
+    </div>
+    <p id="save-upgrade" hidden>此启动器还不支持存档管理。<button class="text" id="go-update">更新固件 <i data-lucide="arrow-right"></i></button></p>
+    <p id="preview-note" hidden></p>
+    <div id="library">用 USB 或蓝牙连接开发板，查看游戏画面、备份或恢复存档，也可以重新包装游戏。</div>
+  </article>
+  <article class="phone-help">
+   <div class="heading"><span class="icon lilac"><i data-lucide="wifi"></i></span><h2>通过热点管理游戏</h2></div>
+   <ol>
+    <li><strong>准备手机安装文件</strong><p>在「安装游戏」中选择游戏文件，展开「高级选项」，将手机游戏包保存到手机。</p></li>
+    <li><strong>扫描两个二维码</strong><p>在设备的设置页选择「通过手机设置」。先扫码加入热点，再扫第二张码打开设备页面。</p></li>
+    <li><strong>打开「游戏」</strong><p>安装、更新或移除游戏，完成后关闭热点。存档保留在 SD 卡中。</p></li>
+   </ol>
+  </article>
+ </section>
+ <aside id="feedback" role="status" hidden><div class="line"><span></span><output></output></div><progress max="100" value="0"></progress></aside>
+ <footer>
+  <span><i data-lucide="shield-check"></i>游戏和存档仅在本机处理</span>
+  <div class="hero-links">
+   <button data-guide="start"><i data-lucide="book-open"></i>新手教程</button>
+   <button data-guide="rescue"><i data-lucide="life-buoy"></i>刷机救援</button>
+   <button id="panel-open" aria-controls="flash-panel"><i data-lucide="hard-drive"></i>固件与备份</button>
+  </div>
+  <div><button data-guide="privacy">隐私与声明</button><a href="#notices">开源说明<i data-lucide="chevron-right"></i></a></div>
+ </footer>
+</main>
+<main id="notices" class="wrap" aria-labelledby="notices-title" hidden>
+ <div class="notice-top">
+  <div>
+   <h1 id="notices-title" tabindex="-1">开源说明</h1>
+   <p>在 <a href="https://github.com/MeetsLink/TamaPi3">GitHub</a> 查看项目，或在下方下载对应版本的源码。</p>
+  </div>
+  <label><i data-lucide="search"></i><input type="search" placeholder="搜索组件或许可证" aria-label="搜索组件或许可证"></label>
+ </div>
+ <section id="source-downloads" aria-labelledby="source-heading">
+  <div class="heading"><span class="icon"><i data-lucide="download"></i></span><h2 id="source-heading">本版源码</h2><small id="source-version"></small></div>
+  <p id="source-state">正在读取版本信息…</p>
+  <div id="source-files" hidden>
+   <a download id="source-project"><span>项目源码<small>网页、固件、转换器和构建脚本</small></span><small></small></a>
+   <a download id="source-gnu"><span>GNU 工具链源码<small>GCC、binutils、Xtensa 配置和数学库</small></span><small></small></a>
+  </div>
+ </section>
+ <article>
+  <div class="heading"><span class="icon"><i data-lucide="cpu"></i></span><h2>项目与设备</h2></div>
+  <details data-src="COPYING"><summary>TamaPi³<small>GPL 3.0</small></summary>
+   <p>您可以在 GPL 第 3 版条款下使用、修改和再分发本项目。软件按原样提供，不附保证。游戏 ROM、芯片数据和游戏素材由用户提供，不在项目许可范围内。</p>
+  </details>
+  <details data-src="licenses/Installation.txt" lang="zh-CN"><summary>自行构建与刷写<small>安装说明</small></summary></details>
+  <details data-src="licenses/Changes.txt" lang="zh-CN"><summary>修改记录与来源<small>版本说明</small></summary></details>
+  <details data-src="licenses/Paramix.txt"><summary>Paramix Studio<small>GPL 3.0</small></summary>
+   <p>彩屏机型使用的设备模型和参考 CPU 来自 <a href="https://github.com/mameise/Paramix-Studio">Paramix Studio</a> 和 <a href="https://github.com/maragotchi/tamaemu">tamaemu</a>。</p>
+  </details>
+ </article>
+ <article>
+  <div class="heading"><span class="icon lilac"><i data-lucide="circuit-board"></i></span><h2>固件依赖</h2></div>
+  <details data-src="licenses/ESP-IDF.txt"><summary>ESP-IDF 5.4.3 · WiFi、蓝牙与射频库<small>Apache 2.0</small></summary>
+   <p>可获取 <a href="https://github.com/espressif/esp-idf/releases/tag/v5.4.3">ESP-IDF 5.4.3 发布包</a>。其中部分无线控制器库仅以目标文件提供。</p>
+  </details>
+  <details data-src="licenses/elf_loader.txt"><summary>Espressif elf_loader 2.1.0<small>Apache 2.0</small></summary></details>
+  <details data-src="licenses/ES8311.txt"><summary>ES8311 音频驱动<small>Apache 2.0</small></summary>
+   <p>Copyright 2015–2022 Espressif Systems (Shanghai) CO LTD。TamaPi³ 适配了 ESP-IDF I²C 接口。</p>
+  </details>
+  <details data-src="licenses/FreeRTOS.txt"><summary>FreeRTOS Kernel<small>MIT</small></summary></details>
+  <details data-src="licenses/NimBLE.txt"><summary>Apache Mynewt NimBLE<small>许可与 NOTICE</small></summary></details>
+  <details data-src="licenses/lwIP.txt"><summary>lwIP<small>BSD 3-Clause</small></summary></details>
+  <details data-src="licenses/WPA.txt"><summary>wpa_supplicant 与 hostapd<small>BSD 3-Clause</small></summary></details>
+  <details data-src="licenses/MbedTLS.txt"><summary>Mbed TLS · mbedcrypto<small>Apache 2.0 选项</small></summary></details>
+  <details data-src="licenses/http-parser.txt"><summary>HTTP Parser<small>MIT</small></summary></details>
+  <details data-src="licenses/cJSON.txt"><summary>cJSON<small>MIT</small></summary></details>
+  <details data-src="licenses/FatFs.txt"><summary>FatFs<small>ChaN</small></summary></details>
+  <details data-src="licenses/TLSF.txt"><summary>TLSF 内存分配器<small>BSD 3-Clause</small></summary></details>
+  <details data-src="licenses/Newlib.txt"><summary>Newlib 与 libgloss<small>多项许可</small></summary></details>
+  <details data-src="licenses/SDK-credits.txt"><summary>Xtensa 与 SDK 文件署名<small>MIT / BSD 等</small></summary></details>
+ </article>
+ <article>
+  <div class="heading"><span class="icon lilac"><i data-lucide="blocks"></i></span><h2>编译工具链</h2></div>
+  <details data-src="COPYING"><summary>GCC 14.2.0 与 GNU binutils 2.43.1<small>GPL 3.0</small></summary>
+   <p>ESP32-S3 工具链使用 Espressif 的 <a href="https://github.com/espressif/gcc/tree/esp-14.2.0_20250730">GCC esp-14.2.0_20250730</a>、<a href="https://github.com/espressif/binutils-gdb/tree/esp-2.43.1_20250730">binutils esp-2.43.1_20250730</a> 和 <a href="https://github.com/espressif/xtensa-overlays/tree/ef3bd5ed567e363e714d32402e73f2be99f03cfe">Xtensa 配置</a>。</p>
+   <p>页面上方提供原始源码压缩包。针对浏览器的修改和构建脚本在项目源码的 <code>web/tools/gnu/</code> 目录中。</p>
+  </details>
+  <details data-src="licenses/GCC-Runtime.txt"><summary>GCC 运行库例外条款<small>GCC RLE 3.1</small></summary></details>
+  <details data-src="licenses/LGPL-3.0.txt"><summary>GMP 6.3.0、MPFR 4.2.1 与 MPC 1.3.1<small>LGPL 3.0</small></summary></details>
+  <details data-src="licenses/Emscripten.txt"><summary>Emscripten<small>MIT / NCSA</small></summary></details>
+  <details data-src="licenses/Emscripten-Authors.txt"><summary>Emscripten 贡献者<small>作者名单</small></summary></details>
+  <details data-src="licenses/WASM-runtime.txt"><summary>musl、LLVM 运行库与 zlib<small>多项许可</small></summary></details>
+ </article>
+ <article>
+  <div class="heading"><span class="icon"><i data-lucide="monitor-smartphone"></i></span><h2>网页与运行环境</h2></div>
+  <details data-src="licenses/Pyodide.txt"><summary>Pyodide 0.27.7<small>MPL 2.0</small></summary>
+   <p>本网站使用未修改的发行版。可按 MPL 2.0 获取 <a href="https://github.com/pyodide/pyodide/tree/0.27.7">Pyodide 0.27.7 源码</a>。</p>
+  </details>
+  <details data-src="licenses/CPython.txt"><summary>CPython 3.12.7<small>PSF 等</small></summary>
+   <p>查看 <a href="https://github.com/python/cpython/tree/v3.12.7">CPython 3.12.7 源码</a>。Pyodide 的构建补丁见其对应版本源码。</p>
+  </details>
+  <details data-src="licenses/esptool-js.txt"><summary>esptool-js 0.7.1<small>Apache 2.0</small></summary>
+   <p>Copyright © 2023 Espressif Systems (Shanghai) Co. Ltd. 升级画面由项目单独的 RAM 程序绘制。</p>
+  </details>
+  <details data-src="licenses/Flasher-stub.txt"><summary>esp-flasher-stub 1.2.2<small>Apache 2.0 / MIT</small></summary>
+   <p>USB 刷写时临时载入开发板内存。查看 <a href="https://github.com/espressif/esp-flasher-stub/tree/v1.2.2">刷写程序源码</a> 与 <a href="https://github.com/espressif/esptool-js/tree/v0.7.1/src/targets/stub_flasher">版本说明</a>。</p>
+  </details>
+  <details data-src="licenses/fflate.txt"><summary>fflate<small>MIT</small></summary></details>
+  <details data-src="licenses/@noble-hashes.txt"><summary>@noble/hashes<small>MIT</small></summary></details>
+  <details data-src="licenses/pako.txt"><summary>pako 2.2.0<small>MIT + Zlib</small></summary></details>
+  <details data-src="licenses/atob-lite.txt"><summary>atob-lite<small>MIT</small></summary></details>
+ </article>
+ <article>
+  <div class="heading"><span class="icon lilac"><i data-lucide="type"></i></span><h2>字体、图标与二维码</h2></div>
+  <details data-src="ShanWeiZhouHei-OFL.txt"><summary>扇尾胄黑 16<small>OFL 1.1</small></summary></details>
+  <details data-src="Unifont-OFL.txt"><summary>GNU Unifont 16.0.04<small>OFL 1.1</small></summary></details>
+  <details data-src="licenses/lucide.txt"><summary>Lucide 图标<small>ISC / MIT</small></summary></details>
+  <details data-src="qrcodegen-MIT.txt"><summary>Project Nayuki 二维码生成器<small>MIT</small></summary></details>
+ </article>
+ <p id="no-notices" role="status" hidden>没有匹配的组件或许可证，请试试其他关键词。</p>
+</main>
+<dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-note"><form method="dialog">
+ <h2 id="confirm-title"></h2><p id="confirm-note"></p>
+ <div id="flash-consent" hidden>
+  <div id="flash-disclaimer">
+   <div class="flash-risk">
+    <h3><i data-lucide="triangle-alert" aria-hidden="true"></i>刷机风险与免责声明</h3>
+    <p>断电、断线或文件不兼容可能导致设备无法启动或数据丢失。请先另行备份重要数据。</p>
+    <p>本工具不保证刷写成功或数据可恢复。在法律允许的范围内，项目方不承担因用户选错设备、用错文件或未按提示操作造成的损失。本声明不影响您的法定权利。</p>
+   </div>
+  </div>
+  <label><input id="flash-ack" type="checkbox" required disabled autocomplete="off" aria-describedby="flash-disclaimer">我已阅读并理解刷机风险与免责声明</label>
+ </div>
+ <div class="actions"><button value="cancel" formnovalidate autofocus>取消</button><button class="primary" value="yes">确认写入</button></div>
+</form></dialog>
+<dialog id="flash-progress" aria-labelledby="flash-stage" aria-describedby="flash-note">
+ <div class="flow-label"><i data-lucide="cpu"></i><span></span></div>
+ <div class="flow-steps" aria-label="刷写进度">
+  <span>备份</span><span>写入与校验</span><span>确认重启</span>
+ </div>
+ <h2 id="flash-stage" aria-live="polite"></h2>
+ <p id="flash-note"></p>
+ <div id="plug-steps" hidden>
+  <span><i data-lucide="unplug"></i>拔下 USB</span>
+  <i data-lucide="chevron-right"></i>
+  <span><i data-lucide="timer"></i>等 3 秒</span>
+  <i data-lucide="chevron-right"></i>
+  <span><i data-lucide="usb"></i>插回原接口</span>
+ </div>
+ <div id="flash-meter"></div>
+ <div id="boot-actions" class="actions" hidden>
+  <button id="later">稍后确认</button>
+  <button id="boot-select" class="primary">手动选择串口</button>
+ </div>
+</dialog>
+<dialog id="bt-pair" aria-labelledby="pair-title">
+ <div class="heading"><span class="icon"><i data-lucide="bluetooth"></i></span><h2 id="pair-title">蓝牙连接</h2></div>
+ <ol>
+  <li>在开发板的游戏列表末尾打开<strong>设置 → 蓝牙管理</strong>。</li>
+  <li>点下方按钮，选择 <strong>TamaPi3</strong>。</li>
+  <li>核对两个屏幕上的数字，一致时点开发板上的确认按钮。</li>
+ </ol>
+ <div id="bt-compare" hidden>
+  <span>请核对开发板上的数字</span>
+  <strong id="bt-number"></strong>
+ </div>
+ <p id="bt-tip" role="status">找不到「蓝牙管理」？请先用 USB 更新启动器。刷固件和恢复原系统需要 USB。</p>
+ <div class="actions"><button id="bt-cancel">取消</button><button class="primary" id="bt-choose">选择蓝牙设备</button></div>
+</dialog>
+<dialog id="bt-panel" aria-labelledby="bt-title">
+ <div class="heading"><h2 id="bt-title">设备设置</h2><button id="bt-close" class="text" aria-label="关闭设备设置"><i data-lucide="x"></i></button></div>
+ <p id="bt-status"></p>
+ <div class="bt-tabs" role="group" aria-label="设置分类">
+  <button data-pane="levels" aria-pressed="true">显示与声音</button><button data-pane="clock">时钟</button><button data-pane="network">WiFi</button>
+ </div>
+ <fieldset id="bt-fields" disabled>
+  <section id="bt-levels">
+   <label>亮度 <span id="bt-light-value"></span><input type="range" min="5" max="100" id="bt-light"></label>
+   <label>音量 <span id="bt-volume-value"></span><input type="range" min="0" max="100" id="bt-volume"></label>
+   <label>黑白液晶效果<select id="bt-style"><option>原色</option><option>Game Boy</option><option>投影</option><option>琥珀</option><option>Game &amp; Watch</option><option>蓝灰</option><option>反显</option><option>灰绿</option></select></label>
+   <button id="bt-level-save" class="primary">保存设置</button>
+  </section>
+  <section id="bt-clock" hidden>
+   <label>设备时间<select id="bt-mode"><option value="keep">保持当前时间</option><option value="phone">与此浏览器的时钟对时</option><option value="manual">手动设置</option></select></label>
+   <input aria-label="手动设置时间" type="time" id="bt-time" hidden>
+   <label>时区<select id="bt-zone"></select></label>
+   <label><input type="checkbox" id="bt-sync"> 同步游戏内时钟</label>
+   <button id="bt-clock-save" class="primary">保存时间设置</button>
+   <button id="bt-ntp" class="text" hidden>联网校时</button>
+  </section>
+  <section id="bt-network" hidden>
+   <div class="line"><strong id="bt-wifi-state"></strong><button id="bt-scan" class="text">扫描附近网络</button></div>
+   <label id="bt-network-list" hidden>选择 WiFi<select id="bt-ssid"></select></label>
+   <input type="password" id="bt-pass" aria-label="WiFi 密码" placeholder="WiFi 密码" autocomplete="off" maxlength="63" hidden>
+   <button id="bt-join" class="primary" hidden>连接网络</button>
+   <button id="bt-leave" class="text" hidden>断开网络</button>
+   <button id="bt-off" class="text" hidden>关闭 WiFi</button>
+  </section>
+ </fieldset>
+ <small role="status" id="bt-result"></small>
+ <div class="line"><button id="bt-disconnect" class="text">断开蓝牙</button><button id="bt-done" class="text">完成</button></div>
+</dialog>
+<dialog id="game-preview" aria-labelledby="preview-title"><form method="dialog">
+ <div class="heading"><h2 id="preview-title"></h2><button autofocus aria-label="关闭预览" class="text">关闭</button></div>
+ <canvas width="128" height="128"></canvas><small></small>
+</form></dialog>
+<dialog id="save-dialog" aria-labelledby="save-name">
+ <div class="heading"><span class="icon lilac"><i data-lucide="hard-drive"></i></span><div>
+  <small>游戏与存档</small><h2 id="save-name"></h2></div>
+  <button type="button" id="save-close" class="text" aria-label="关闭存档管理" autofocus><i data-lucide="x"></i></button>
+ </div>
+ <p id="save-status"></p>
+ <div id="save-options">
+  <div class="save-choices">
+   <button id="save-download"><i data-lucide="download"></i><span>备份存档<small>下载 ZIP，并在此浏览器中保留副本</small></span></button>
+   <button id="save-load"><i data-lucide="file-up"></i><span>恢复存档<small>从电脑选择这款游戏的备份 ZIP</small></span></button>
+   <input type="file" id="save-file" accept=".zip,application/zip" hidden>
+   <button id="save-wrap"><i data-lucide="gift"></i><span>重新包装<small>保留进度，下次打开时再拆一次礼盒</small></span></button>
+   <button id="save-reset" class="danger"><i data-lucide="rotate-ccw"></i><span>重置进度<small>清除这款游戏的存档，从头开始</small></span></button>
+  </div>
+  <div id="edit-game" hidden><button id="rename-game" class="text">重命名游戏</button><button id="remove-game" class="danger">卸载游戏</button></div>
+  <details id="save-local" hidden><summary></summary>
+   <p class="backup-reminder"><strong>清除浏览器的站点数据会删除这里的存档备份。</strong>建议将 ZIP 文件下载到电脑并妥善保存。</p>
+   <div id="save-copies"></div>
+  </details>
+ </div>
+ <div id="save-review" hidden>
+  <h2></h2><p></p>
+  <input id="game-name" aria-label="新游戏名称" maxlength="95" hidden>
+  <label id="save-gift"><input type="checkbox" checked>重置后包成礼盒</label>
+  <div class="actions"><button id="save-back">取消</button><button class="primary" id="save-proceed"></button></div>
+ </div>
+ <div id="save-result" role="status" hidden><span></span><progress max="100"></progress></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-label">
+ <div class="guide-title"><strong id="guide-label">使用帮助</strong><button autofocus aria-label="关闭帮助" id="guide-close"><i data-lucide="x"></i></button></div>
+ <div class="guide-nav" aria-label="帮助分类">
+  <button data-guide="start">快速上手</button><button data-guide="rescue">刷机救援</button><button data-guide="compat">兼容性</button><button data-guide="changes">更新日志</button><button data-guide="privacy">隐私与声明</button>
+ </div>
+ <div class="guide-body" tabindex="0">
+  <section id="guide-start">
+   <h2>从开箱到第一次游玩</h2>
+   <p>先核对背面的型号。准备一张 microSD 卡和一条 USB 数据线，在电脑上用 Chrome 或 Edge 打开此页。</p>
+   <div class="guide-board">
+    <button data-photo="model"></button>
+    <div><small>微雪 Waveshare</small><strong>ESP32-S3-Touch-LCD-1.54</strong><span>16 MB 闪存 · 8 MB PSRAM</span>
+    <a class="photo-credit" href="https://www.waveshare.net/shop/ESP32-S3-Touch-LCD-1.54-EN.htm" target="_blank" rel="noopener noreferrer">查看微雪产品规格 ↗</a></div>
+   </div>
+   <h3>从哪里开始？</h3>
+   <div class="walk-choices">
+    <button data-begin="new"><i data-lucide="package-open"></i><span>第一次安装<small>从插卡、备份原系统开始</small></span><i data-lucide="chevron-right"></i></button>
+    <button data-begin="games"><i data-lucide="download"></i><span>已装好 TamaPi³<small>直接添加自己的游戏</small></span><i data-lucide="chevron-right"></i></button>
+    <button data-begin="update"><i data-lucide="refresh-cw"></i><span>更新固件<small>检查版本，按需更新</small></span><i data-lucide="chevron-right"></i></button>
+    <button data-begin="saves"><i data-lucide="hard-drive"></i><span>备份存档<small>把游戏进度保存到电脑</small></span><i data-lucide="chevron-right"></i></button>
+   </div>
+   <details><summary>如何通过蓝牙管理？</summary>
+    <p>打开开发板「设置 → 蓝牙管理」，在网页上点「蓝牙连接」，选择 TamaPi3。核对网页与开发板显示的 6 位数字，只在两边一致时点开发板上的确认按钮。无需等待系统弹窗。</p>
+    <p>连接后点右上角「蓝牙 · 设置」可修改设备设置或断开。传输游戏时请保持设备靠近。若连接中断，重新开启蓝牙管理，连接后重试。若浏览器没有显示蓝牙入口，可继续用 USB 管理。</p>
+    <p>首次刷写、固件升级和恢复整机备份都需要 USB 数据线。</p>
+   </details>
+   <p class="walk-hint">每一步只显示当前要做的事。选择「预览下一步」不会操作开发板。</p>
+  </section>
+  <section id="guide-rescue" hidden>
+   <h2>找不到串口，或刷写中断</h2>
+   <p>正在备份、写入或校验时，请勿拔线。等操作结束，先关闭占用串口的程序，换一条 USB 数据线再试。</p>
+   <h3>手动进入下载模式</h3>
+   <p>先关机，再断开 USB。装有电池时，拔线后开发板可能仍在运行。</p>
+   <div class="rescue-steps">
+    <div><button data-photo="boot"></button><b>① 按住 BOOT</b><small>屏幕朝向自己，按住顶部三颗按键中最左边的一颗。</small></div>
+    <div><button data-photo="usb"></button><b>② 插回 USB</b><small>保持按住，用数据线将底部的 USB-C 接口接到电脑。</small></div>
+    <div><button data-photo="release"></button><b>③ 松开 BOOT</b><small>接好后松开刚才按住的键，回到网页重新选择串口。</small></div>
+   </div>
+   <div class="guide-links"><span>点击图片可放大</span><a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54/Instructions-For-Use" target="_blank" rel="noopener noreferrer">查看下载模式说明 ↗</a></div>
+   <h3>选择恢复方式</h3>
+   <p>进入下载模式后，屏幕可能不亮。请在电脑上确认能否选到 ESP32-S3 串口。</p>
+   <p>想重新安装 TamaPi³？如果还能连接，优先选择「重新刷写」。无法启动时进入下载模式，使用「新开发板首次安装」。此时新备份可能包含中断的系统，请保留最初的出厂备份。</p>
+   <p>想恢复原厂系统？打开「固件与备份」，在「首次安装备份」选择对应的原厂副本，或点「从文件恢复原系统」。恢复会覆盖板载闪存及设置，保留 SD 卡。只能使用本机原有的完整备份。写入通过校验后，若仍黑屏，再断电重启。</p>
+  </section>
+  <section id="guide-compat" hidden>
+   <h2>游戏兼容性</h2>
+   <p>请选择自己的原版 .bin 或 .rom 文件，压缩包请先解压。网页根据内容识别版本，文件名可以不同。</p>
+   <ul class="compat-list"></ul>
+   <h3>实验性支持</h3>
+   <p>部分其他版本（如 iD L 早期日版和英文版）通过识别后会标为「实验版」。开机检查不能保证所有场景都可玩。存档按版本分开保存，请保留原版备份。无法识别的文件不会写入设备。</p>
+  </section>
+  <section id="guide-changes" hidden>
+   <h2>TamaPi³ 1.0</h2>
+   <h3>安装与恢复</h3><p>首次刷机前自动备份原系统。可通过 USB 更新启动器或恢复备份。</p>
+   <h3>安装游戏</h3><p>可一次选择多个游戏，通过 USB、蓝牙、SD 卡或设置热点安装。</p>
+   <h3>管理游戏与存档</h3><p>通过 USB 或蓝牙连接后，自动读取游戏画面。可备份、恢复存档，或把游戏重新包装成礼盒。</p>
+   <h3>Tama-Go</h3><p>支持 12 款公仔和多种液晶效果。切换公仔时游戏继续运行。</p>
+  </section>
+  <section id="guide-privacy" hidden>
+   <h2>隐私与声明</h2>
+   <h3>哪些内容留在本机？</h3>
+   <p>游戏文件、公仔、画面和存档由浏览器在本机处理。安装时通过 USB 或蓝牙发送到你选择的设备，或由你下载保存。本站不会上传这些文件。</p>
+   <p>蓝牙管理仅在开发板的设置页手动开启。请核对网页和开发板显示的数字，确认本次连接。设置 WiFi 时，所选网络和密码通过配对后的蓝牙连接发给开发板，网页不保存密码。</p>
+   <h3>浏览器保存什么？</h3>
+   <p>整片备份可能包含 WiFi 凭据、设备编号和私人设置，请勿分享。备份和存档副本保存在当前浏览器的站点存储中。可在「固件与备份」及「管理游戏」逐份清除。清除站点数据也会移除副本，不会删除已下载的文件。</p>
+   <h3>什么时候联网？</h3>
+   <p>浏览器从本站加载页面、固件和所需工具。访问时托管方可能记录 IP 地址等请求信息。点击源码和厂商链接会访问相应的第三方网站。</p>
+   <h3>独立项目</h3>
+   <p>TamaPi³ 是非官方开源项目，未经万代或微雪官方背书。商标归各自权利人所有。本站不提供游戏 ROM 或公仔数据，请自备有权使用的文件。</p>
+  </section>
+ </div>
+</dialog>
+<dialog id="guide-zoom" aria-labelledby="zoom-title">
+ <form method="dialog"><div class="guide-title"><strong id="zoom-title"></strong><button aria-label="关闭大图" autofocus><i data-lucide="x"></i></button></div></form>
+ <div id="zoom-image"></div>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body></html>

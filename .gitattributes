@@ -1,0 +1,8 @@
+# Preserve the exact inputs listed in BUILD.json even with core.autocrlf.
+* -text
+*.sh text eol=lf
+tools/tamaconv text eol=lf
+*.bin binary
+*.ttf binary
+*.gz binary
+*.png binary

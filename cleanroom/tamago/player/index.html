@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:">
+<title>Tama-Go · 本地模拟器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3fa;color:#24223e;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(930px,94vw);margin:clamp(18px,6vh,70px) auto}
+header,.brand,.row,.actions,.controls,.tabs{display:flex;align-items:center}
+header,.row,.tabs{justify-content:space-between}header{margin:0 4px 25px}
+.brand{font-size:23px;font-weight:850;letter-spacing:-.6px;gap:10px}
+.logo{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#332e60}
+.tag{font-size:13px;color:#625d7d}
+.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:16px}
+.device,.panel{border-radius:28px;padding:32px;border:1px solid #e3e1ed}
+.device{display:grid;align-content:center;background:linear-gradient(151deg,#e8e4ff,#c8c2f6);border-color:#c9c2ef;box-shadow:inset 0 2px 2px #ffffffad,inset 0 -6px 0 #332e6012;min-height:505px}
+.screen{background:#24233e;border-radius:26px;padding:15px;box-shadow:0 1px 0 2px #a9a1d3,0 4px 2px #ffffff80;max-width:100%;margin:0 auto}
+.glass{background:#dbdde2;color:#202031;border-radius:13px;overflow:hidden;padding:7px 9px;box-shadow:inset 1px 2px 6px #15162924}
+canvas{display:block;image-rendering:pixelated;margin:auto;width:336px;max-width:100%;height:auto}
+.tabs{padding:4px 1px;font-size:13px}
+.tabs span{flex:1;text-align:center;opacity:.22;font-weight:700}
+.tabs .on{opacity:1}
+.controls{justify-content:center;gap:34px;margin:26px auto 6px}
+button,select{font:inherit;font-size:14px;font-weight:600;border:1px solid #dedbee;border-radius:12px;background:#fff;min-height:43px;padding:8px 13px;color:#40387e;cursor:pointer}
+button:hover:not(:disabled){background:#eeebff;border-color:#a99dee}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+.controls button{touch-action:none;user-select:none;border-radius:50%;font-size:18px;width:55px;height:55px;background:#f9f8ff;border-color:#b4acd9;box-shadow:0 5px #9f96cd,0 6px 7px #3f346c3d}
+.controls button.down,.controls button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px #8b7dc7}
+.panel{background:#fff;box-shadow:0 10px 35px #39317106}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 8px}
+p{margin:0 0 16px;color:#686581;font-size:14px}
+h2{font-size:15px;margin:0}
+.line{border-top:1px solid #efedf6;margin-top:22px;padding-top:21px}
+.primary{font-size:15px;border-color:#5145be;background:#5145be;color:#fff;width:100%;min-height:48px}
+.primary:hover:not(:disabled){background:#4337ad}
+.link{font-size:13px;border:none;background:none;padding:4px 0;min-height:0;color:#5145be}
+select{width:100%;margin:11px 0 0;min-width:0;text-overflow:ellipsis}
+.actions{gap:9px;margin-top:12px}.actions>*{flex:1}
+#msg{margin:15px 0 0;color:#5a537a;min-height:22px;overflow-wrap:anywhere}
+#msg.error{color:#a43e39}
+footer{margin-top:15px;text-align:center;color:#706c87;font-size:13px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}main{max-width:478px}.device{padding:25px 12px;min-height:unset}.panel{padding:22px}.controls{margin-top:18px;gap:28px}header{margin-bottom:14px}.screen{padding:12px}.tag{font-size:12px}.brand{font-size:20px}}
+</style>
+<main>
+<header><div class="brand"><span class="logo"><svg width="25" height="25" viewBox="0 0 20 20" fill="none"><path d="M8 2h4v2h3v3h2v8h-3v2H6v-2H3V7h2V4h3Z" fill="#d4cdff"/><path d="M6 8h2v3H6zm6 0h2v3h-2zm-4 4h4v1.5H8z" fill="#332e60"/></svg></span>TamaPi³</div><span class="tag">Tama-Go · 本地模拟器</span></header>
+<div class="grid">
+<section class="device" aria-label="游戏机">
+<div class="screen"><div class="glass">
+<div class="tabs" id="top"></div>
+<canvas id="lcd" width="48" height="31" aria-label="Tama-Go 游戏画面"></canvas>
+<div class="tabs" id="bottom"></div></div></div>
+<div class="controls"><button data-k="1" disabled>A</button><button data-k="2" disabled>B</button><button data-k="4" disabled>C</button></div>
+</section>
+<section class="panel">
+<h1 id="title">开始游戏</h1>
+<p id="desc">打开本机的 Tama-Go ROM 文件。游戏和公仔数据只在此浏览器中使用。</p>
+<button id="open" class="primary">选择 ROM 文件</button>
+<input id="rom" hidden type="file" accept=".rom,.bin,.dat">
+<div class="actions"><button id="pause" disabled>暂停</button><button id="audio" disabled>开启声音</button></div>
+<div class="line">
+<div class="row"><h2>公仔芯片</h2><button id="add" class="link" disabled>添加文件</button></div>
+<input id="chip" type="file" hidden multiple accept=".bin,.rom">
+<select id="slot" disabled aria-label="已插入的公仔"><option value="0">未插入</option></select>
+</div>
+<div class="line"><h2>游戏进度</h2>
+<div class="actions"><button id="save" disabled>导出存档</button><button id="load" disabled>读取存档</button></div>
+<input id="state" hidden type="file" accept=".tgs">
+<p id="msg" role="status">关闭页面前请导出存档。</p></div>
+</section></div>
+<footer>键盘 A · B · C 或点击按键操作，空格暂停。切至后台时自动暂停。</footer>
+</main>
+<script>
+'use strict';
+const q=id=>document.getElementById(id);
+const message=(s,error=false)=>{q('msg').textContent=s;q('msg').className=error?'error':''};
+const core=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('__ENGINE__'),s=>s.charCodeAt(0)))).exports;
+const view=(at,n)=>new Uint8Array(core.memory.buffer,at,n);
+const labels=['状态','饮食','清扫','外出','公仔','管教','医护','联机','好友','呼叫'];
+const icons=labels.map((text,i)=>{
+  const el=document.createElement('span');
+  el.textContent=text;q(i<5?'top':'bottom').append(el);return el;
+});
+const canvas=q('lcd'), pen=canvas.getContext('2d'), pixels=pen.createImageData(48,31);
+const ink=[[219,221,226],[165,168,182],[91,95,114],[36,35,62]];
+function paint(){
+  const lcd=view(core.display_address(),512);
+  const pixel=n=>(lcd[n>>>2]>>((3-(n&3))*2))&3;
+  for(let y=0;y<31;y++){
+    const first=48*(y<16?y+16:31-y);
+    for(let x=0;x<48;x++){
+      const p=(y*48+x)*4, shade=ink[pixel(first+x)];
+      pixels.data[p]=shade[0];pixels.data[p+1]=shade[1];pixels.data[p+2]=shade[2];pixels.data[p+3]=255;
+    }
+  }
+  pen.putImageData(pixels,0,0);
+  icons.forEach((el,i)=>el.classList.toggle('on',pixel(19+i)!==0));
+}
+function fit(){
+  const cap=Math.min(7,Math.max(1,Math.floor((document.querySelector('.device').clientWidth-74)/48)));
+  canvas.style.width=(48*cap)+'px';
+}
+addEventListener('resize',fit);fit();
+pen.fillStyle='#393655';
+for(const [i,h] of [2,4,6,4,2].entries())pen.fillRect(15+4*i,16-h,2,2*h);
+let active=false,paused=false,fault=false,elapsed=0,base=0,timestamp=0,machineId='',sound=null,playAt=0;
+let attached=0,scheduled=0,wait=0;
+const library=new Map();
+const keys=new Map(),pads=[...document.querySelectorAll('[data-k]')];
+function syncKeys(){
+  const mask=[...keys.values()].reduce((v,k)=>v|k,0);
+  for(const pad of pads) pad.classList.toggle('down',!!(mask&Number(pad.dataset.k)));
+  return mask;
+}
+function clear(){keys.clear();syncKeys()}
+for(const pad of pads){
+  pad.onpointerdown=e=>{
+    if(!active||paused)return;
+    e.preventDefault();pad.setPointerCapture(e.pointerId);keys.set(e.pointerId,Number(pad.dataset.k));syncKeys();
+  };
+  pad.onlostpointercapture=e=>{keys.delete(e.pointerId);syncKeys()};
+}
+document.addEventListener('keydown',e=>{
+  if(!active||e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!fault)setPause(!paused);return}
+  const mask={KeyA:1,KeyB:2,KeyC:4}[e.code];
+  if(!mask||paused||e.repeat)return;
+  e.preventDefault();keys.set(e.code,mask);syncKeys();
+});
+document.addEventListener('keyup',e=>{keys.delete(e.code);syncKeys()});
+addEventListener('blur',clear);
+document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)setPause(true)});
+function setPause(v){
+  paused=v;clear();base=performance.now();playAt=0;
+  q('pause').textContent=v?'继续':'暂停';
+  pads.forEach(k=>k.disabled=v||!active);
+  if(sound&&!v&&q('audio').textContent==='静音')sound.resume();
+}
+q('pause').onclick=()=>setPause(!paused);
+q('audio').onclick=async()=>{
+  try{
+    if(!sound)sound=new AudioContext({sampleRate:48000});
+    if(q('audio').textContent==='静音'){
+      await sound.suspend();q('audio').textContent='开启声音';
+    }else{await sound.resume();q('audio').textContent='静音';playAt=0}
+  }catch{message('浏览器未能开启声音。',true)}
+};
+function audio(n){
+  if(!sound||sound.state!=='running'||q('audio').textContent!=='静音')return;
+  const pcm=new Int16Array(core.memory.buffer,core.audio_address(),n*48);
+  const buf=sound.createBuffer(1,pcm.length,48000),dest=buf.getChannelData(0);
+  for(let i=0;i<pcm.length;i++)dest[i]=pcm[i]/65536;
+  const src=sound.createBufferSource();src.buffer=buf;src.connect(sound.destination);
+  if(playAt<sound.currentTime||playAt>sound.currentTime+.2)playAt=sound.currentTime+.065;
+  src.start(playAt);playAt+=buf.duration;
+}
+function frame(t){
+  if(active&&!paused&&!fault){
+    if(t-base>1500){setPause(true);message('页面短暂失去响应，游戏已暂停。')}
+    const buttons=syncKeys();
+    let left=Math.min(128,Math.floor(t-base));
+    while(left>0&&!paused){
+      const n=Math.min(left,64,wait||64);
+      if(core.step(n,buttons)){
+        fault=true;setPause(true);q('pause').disabled=q('save').disabled=true;
+        message('游戏已停止，地址 0x'+core.position().toString(16).toUpperCase()+'。可读取已有存档。',true);break;
+      }
+      audio(n);base+=n;left-=n;elapsed+=n;
+      if(wait&&(wait-=n)===0)attach(scheduled);
+    }
+    paint();
+    if(t-timestamp>800){
+      timestamp=t;
+      q('title').textContent='Tama-Go';
+      q('desc').textContent='运行时间 '+new Date(elapsed).toISOString().slice(11,19)+' · 48 × 31 LCD';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+function select(btn,id,fn){
+  const input=q(id);q(btn).onclick=()=>input.click();
+  input.onchange=async()=>{
+    const files=[...input.files];input.value='';
+    if(!files.length)return;
+    try{await fn(files)}catch(e){message(e.message||'文件读取失败。',true)}
+  };
+}
+function check(test,why){if(!test)throw Error(why)}
+select('open','rom',async([f])=>{
+  check(f.size===655360,'请选择 640 KiB 的 Tama-Go 主机 ROM。');
+  const bytes=new Uint8Array(await f.arrayBuffer()),id=await hash(bytes);
+  check(id==='197d9aa7c5f0bea21b2f6f8d1ce53de5fee09cfba708731b5380c68dee255444','此试玩版仅验证过指定的 640 KiB Tama-Go ROM。');
+  if(active&&!confirm('重新开机会丢失未导出的进度，继续吗？'))return;
+  view(core.rom_address(),bytes.length).set(bytes);
+  check(!core.boot(),'初始化失败。');
+  machineId=id;active=true;fault=false;elapsed=wait=attached=scheduled=removedUntil=0;
+  q('slot').value='0';q('open').textContent='重新选择 ROM';
+  for(const id of ['pause','audio','add','load','save'])q(id).disabled=false;
+  setPause(false);timestamp=-1000;message('已开机。进度仅保留在当前页面。');
+});
+function attach(id){
+  const chip=library.get(id);
+  if(chip)view(core.chip_address(),chip.bytes.length).set(chip.bytes);
+  check(!core.connect_chip(chip?chip.bytes.length:0),'芯片读取失败。');
+  attached=id;scheduled=0;wait=0;
+  q('slot').value=String(id);
+  message(chip?'已插入 '+chip.label:'公仔已拔出。');
+}
+function change(id){
+  if(id===attached&&!wait)return;
+  if(attached)attach(0);
+  q('slot').value=String(id);
+  if(elapsed<removedUntil&&id){scheduled=id;wait=removedUntil-elapsed;message('正在更换公仔，游戏运行后会自动插入。');}
+  else attach(id);
+}
+let removedUntil=0;
+function swap(id){
+  if(attached&&attached!==id)removedUntil=elapsed+2500;
+  change(id);
+}
+q('slot').onchange=()=>{swap(Number(q('slot').value));q('slot').blur()};
+select('add','chip',async files=>{
+  const batch=new Map();
+  for(const f of files){
+    check(f.size>=64&&f.size<=524288,'芯片大小异常，请选择公仔的单独 ROM。');
+    const bytes=new Uint8Array(await f.arrayBuffer()),id=bytes[20];
+    check(id&&bytes[1]===170&&bytes[2]===85&&bytes[17]===170&&bytes[18]===85,'无法识别芯片 '+f.name);
+    const digest=await hash(bytes),prev=batch.get(id)||library.get(id);
+    check(!prev||prev.digest===digest,'公仔编号冲突，文件未添加。');
+    batch.set(id,{bytes,digest,label:f.name.replace(/^\(\d+\)_Tama-Go_/i,'').replace(/\.(bin|rom)$/i,'')});
+  }
+  for(const [id,chip] of batch)library.set(id,chip);
+  const slot=q('slot'),old=slot.value;slot.length=1;
+  for(const id of [...library.keys()].sort((a,b)=>a-b))slot.add(new Option(id+' · '+library.get(id).label,String(id)));
+  slot.value=old;slot.disabled=false;
+  if(!attached&&!wait)swap(batch.keys().next().value);
+  else message('已添加公仔，请在列表中选择。');
+});
+q('save').onclick=async()=>{
+  try{
+    check(!wait,'请等公仔插入完成后再导出。');
+    check(!core.capture(),'导出失败。');
+    const data=view(core.save_address(),core.save_length()).slice();
+    const meta={format:'TG1',rom:machineId,elapsed,chip:attached,figure:library.get(attached)?.digest||'',data:btoa(String.fromCharCode(...data))};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(meta)],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download='Tama-Go-'+Date.now()+'.tgs';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);message('已请求下载试玩版存档。');
+  }catch(e){message(e.message,true)}
+};
+select('load','state',async([f])=>{
+  check(f.size<65536,'请选择本试玩版导出的 .tgs 存档。');
+  let meta;
+  try{meta=JSON.parse(await f.text())}catch{throw Error('无法识别存档。')}
+  check(meta?.format==='TG1'&&meta.rom===machineId&&Number.isSafeInteger(meta.elapsed)&&meta.elapsed>=0&&meta.elapsed<8.64e15,'存档版本或主机 ROM 不符。');
+  check(!wait&&meta.chip===attached&&meta.figure===(library.get(attached)?.digest||''),meta.chip?'请先插入对应的 '+meta.chip+' 号公仔。':'请先拔出当前公仔。');
+  const bytes=Uint8Array.from(atob(meta.data),s=>s.charCodeAt(0));
+  check(bytes.length===core.save_length(),'存档长度不符。');
+  if(!confirm('读取后将替换当前页面的游戏进度，继续吗？'))return;
+  view(core.save_address(),bytes.length).set(bytes);
+  check(!core.restore(),'存档损坏，已取消读取。');
+  elapsed=meta.elapsed;removedUntil=0;fault=false;timestamp=-1000;
+  q('save').disabled=q('pause').disabled=false;setPause(false);paint();message('已恢复进度。');
+});
+</script>
+</html>

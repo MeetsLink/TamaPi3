@@ -1,0 +1,152 @@
+footer div,.guide-title,.guide-nav,.compat-list li{display:flex;align-items:center}
+footer div button{font-size:13px;font-weight:400;color:var(--muted);min-height:36px}
+footer div button:hover{color:var(--accent)}
+footer div{gap:18px}
+#guide{width:min(750px,94%);max-height:88dvh;padding:0}
+#guide[open]{display:flex;flex-direction:column}
+.guide-title{justify-content:space-between;padding:20px 28px 10px;font-size:21px}
+#guide-close,#guide-zoom button{width:34px;height:34px;flex:none;border-radius:50%;background:#f3f4fb}
+.guide-nav{gap:6px;flex-wrap:wrap;padding:6px 28px 16px;border-bottom:1px solid var(--border)}
+.guide-nav button{padding:7px 12px;border-radius:10px;color:var(--muted);font-size:14px}
+.guide-nav [aria-pressed=true]{background:var(--tint);color:var(--accent)}
+.guide-body{overflow:auto;overscroll-behavior:contain;padding:24px 30px 32px;line-height:1.75}
+.guide-body h2{font-size:21px;margin:0 0 14px}
+.guide-body h3{font-size:16px;margin:20px 0 4px}
+.guide-body p,.guide-body ol p{white-space:normal;font-size:15px;margin:4px 0 14px;color:var(--muted)}
+.guide-body ol{margin:0;padding-left:23px;list-style:decimal}
+.guide-body ol li{display:list-item;padding-left:4px}
+.guide-body ol li::marker{font-weight:700;color:var(--accent)}
+.guide-body li::before{display:none}
+.compat-list{margin:0;padding:0;list-style:none}
+.compat-list li{justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:15px}
+.compat-list small,.guide-body h2 small{color:var(--accent);background:var(--tint);padding:2px 10px;border-radius:16px;font-size:12px;white-space:nowrap}
+@media(max-width:700px){
+ footer{flex-wrap:wrap;gap:6px}
+ footer div{gap:14px}
+ footer div button{font-size:12px}
+ .guide-title,.guide-nav,.guide-body{padding-left:16px;padding-right:16px}
+ .guide-nav button{padding:6px 8px;font-size:13px}
+ .compat-list li{font-size:13px}
+}
+.guide-board,.guide-links,.walk-bar,.walk-content,.walk-actions{display:flex;align-items:center}
+.guide-board{gap:20px;padding:12px 18px;background:#f6f7fc;border:1px solid var(--border);border-radius:16px}
+.guide-board>div{display:grid;gap:3px;min-width:0}
+.guide-board strong{font-size:18px;overflow-wrap:anywhere}
+.guide-board span,.guide-board small,.photo-credit,.guide-links{color:var(--muted);font-size:13px;font-weight:400}
+.guide-board .photo-credit{justify-self:start;margin-top:6px}
+.guide-links{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.walk-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.walk-choices button{justify-content:flex-start;gap:14px;text-align:left;border:1px solid var(--border);border-radius:14px;padding:13px 16px}
+.walk-choices button:hover,.walk-choices button:focus-visible{background:#f6f6ff;border-color:#bcbbf5;filter:none}
+.walk-choices button svg{color:var(--accent);width:22px;height:22px}
+.walk-choices button svg:last-child{margin-left:auto;width:17px}
+.walk-choices small{display:block;font-weight:400;font-size:13px}
+.guide-body p.walk-hint{font-size:13px;margin:0}
+.rescue-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.rescue-steps>div{display:grid;align-content:start;background:#f6f7fc;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.rescue-steps b{padding:12px 14px 4px}
+.rescue-steps small{padding:0 14px 16px;font-size:14px;color:var(--muted);line-height:1.65}
+[data-photo]{position:relative;aspect-ratio:10/7;background:white;overflow:hidden;isolation:isolate;display:block;width:100%}
+button[data-photo]{cursor:zoom-in}
+button[data-photo]:hover:not(:disabled){filter:none}
+button[data-photo]:focus-visible{outline-offset:-3px}
+#guide-zoom{width:min(780px,96%,105dvh);padding:0;max-height:94dvh}
+#guide-zoom .guide-title{padding:16px 20px;gap:12px;font-size:clamp(15px,2.6vw,18px)}
+#zoom-image:not([data-photo=model])::after{border-width:clamp(2px,.5vw,4px)}
+[data-photo] img{position:absolute;height:auto;max-width:none;display:block}
+[data-photo=model]{width:30%;border-radius:11px;flex:none}
+[data-photo=model] img{width:100%;height:100%;inset:0;object-fit:contain}
+[data-photo=usb] img{width:150%;left:12%;top:-104%}
+[data-photo=sd] img{width:150%;left:-67.5%;top:-100%}
+:is([data-photo=boot],[data-photo=release]) img{width:170%;left:-50%;top:6%;transform:rotate(135deg)}
+/* Photo coordinates are relative to a 10:7 viewport, including zoom. */
+[data-photo=usb]{--x:49%;--y:52%;--w:28%;--h:15%;--r:40deg}
+[data-photo=sd]{--x:51%;--y:52.4%;--w:32%;--h:15%;--r:-43deg}
+[data-photo=boot],[data-photo=release]{--x:25.5%;--y:50.5%;--w:20%;--h:18%;--r:0deg}
+[data-photo]:not([data-photo=model])::after{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%) rotate(var(--r));border-radius:999px;border:2px solid #5147df;box-shadow:0 0 0 2px #fffe,0 1px 8px #312b9d22}
+:is([data-photo=boot],[data-photo=release])::before{
+ content:"";position:absolute;left:var(--x);top:5%;width:10%;height:17%;transform:translateX(-50%);
+ background:var(--accent);clip-path:polygon(40% 0,60% 0,60% 65%,85% 44%,100% 57%,50% 100%,0 57%,15% 44%,40% 65%)
+}
+[data-photo=release]::before{transform:translateX(-50%) rotate(180deg)}
+@media(max-width:700px){
+ .guide-board{gap:10px;padding:10px}
+ .guide-board strong{font-size:14px}
+ .guide-board span,.guide-board small,.guide-board .photo-credit{font-size:12px}
+ .guide-board .photo-credit{margin:0}
+ .walk-choices{grid-template-columns:1fr;gap:7px}
+ .walk-choices button{padding:9px 12px;font-size:15px}
+ .rescue-steps{grid-template-columns:1fr;gap:10px}
+ .rescue-steps>div{grid-template-columns:41% 1fr;align-items:center}
+ .rescue-steps [data-photo]{grid-row:1/3;align-self:center;border-radius:0 8px 8px 0}
+ .rescue-steps b{padding:9px 10px 2px;font-size:15px}
+ .rescue-steps small{font-size:13px;padding:0 10px 10px}
+ .guide-links,.guide-links a{font-size:12px}
+}
+
+/* One step per screen. The normal tools stay mounted, outside the tab order. */
+body:has(#tools:not([hidden]) #walk:not([hidden])) header,
+#tools:has(#walk:not([hidden]))>:not(#walk){display:none}
+#tools:has(#walk:not([hidden])){
+ width:min(640px,100% - 32px);min-height:100dvh;display:flex;align-items:center;
+ margin:0 auto;padding:clamp(16px,5vh,60px) 0
+}
+#walk{width:100%;background:#fff;border:1px solid var(--border);border-radius:26px;box-shadow:0 16px 54px #262b6009}
+.walk-bar{display:grid;grid-template-columns:1fr min(33%,160px) 1fr;gap:10px;padding:18px 26px 0}
+.walk-bar button{height:38px;font-size:14px;font-weight:500;color:var(--muted);gap:6px;justify-self:start}
+.walk-bar #walk-exit{justify-self:end}
+.walk-bar svg{width:16px}
+#walk-track{display:flex;gap:5px}
+#walk-track span{height:5px;flex:1;background:#e9eaf6;border-radius:6px}
+#walk-track .reached{background:#635fea}
+.walk-content{flex-direction:column;padding:clamp(20px,4vh,42px) 42px 40px;text-align:center}
+.walk-copy{width:100%}
+#walk-step{font-weight:600;color:var(--accent);font-size:14px}
+#walk-title{margin:9px 0 12px;font-size:clamp(24px,3vw,30px);letter-spacing:-.5px;outline:none;text-wrap:balance;line-height:1.35}
+#walk-task,#walk-note{max-width:420px;margin:0 auto;line-height:1.75;text-wrap:pretty}
+#walk-photo{width:min(100%,336px,45dvh);margin:24px auto 0;border-radius:18px}
+#walk-note{font-size:14px;margin-top:12px}
+#walk-controls,#walk-status{width:100%}
+#walk-controls:empty,#walk-status:has(#feedback[hidden]),#walk-status:empty{display:none}
+#walk-controls:not(:empty){margin-top:26px}
+#walk #feedback{padding:12px 16px;margin:16px auto 0;font-size:14px;border-radius:12px;text-align:left}
+#walk #feedback .line{margin:0}
+.walk-actions{gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;width:100%}
+.walk-actions:has(#walk-next:not(.primary)){margin-top:14px}
+.walk-bar button:hover,.walk-actions button:not(.primary):hover,#walk-more summary:hover{color:var(--accent)}
+.walk-actions button:not(.primary),#walk-more summary{color:var(--muted);font-size:14px;font-weight:400;min-height:36px}
+.walk-actions button:not(.primary) svg{width:15px}
+#walk .primary,#walk-controls>button.walk-target{
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:min(224px,100%);max-width:100%;margin:0;
+ padding:14px 24px;border-radius:14px;color:white;background:var(--accent);box-shadow:0 4px 10px #3931bb16;font-size:16px
+}
+#walk #connect svg:last-child{margin-left:0}
+#walk-more{margin-top:12px}
+#walk-more summary{cursor:pointer;line-height:36px}
+#walk-more p{text-align:left;margin:6px 0 0;padding:14px;background:#f6f7fc;border-radius:12px;font-size:14px}
+#walk #game-files,#walk #library{text-align:left}
+#walk #game-files:has(#drop.walk-target) #install-usb,
+#walk #game-files:not(:has(#install-usb.walk-target)) #usb-note:not(.bad){display:none}
+#walk #game-files .install-actions{justify-content:center;flex-direction:column;gap:12px;margin-top:16px}
+#walk #game-files #usb-note{min-width:0;text-align:center}
+#walk #game-files .install-actions:not(:has(:is(#usb-note.bad,#install-usb.walk-target))){display:none}
+#walk .rom-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
+#walk #library{margin:0}
+#walk #library .game-row.manageable{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px}
+#walk #library .game-row>span{display:none}
+@media(max-width:700px){
+ #tools:has(#walk:not([hidden])){width:100%;padding:0;background:white}
+ #walk{min-height:100dvh;border:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+ .walk-bar{padding:14px 18px 0;gap:6px;grid-template-columns:1fr 26% 1fr}
+ .walk-bar button{font-size:13px;gap:4px}
+ .walk-content{padding:32px 20px;margin:auto 0}
+ #walk-title{font-size:clamp(21px,6vw,26px)}
+ #walk-task{font-size:15px}
+ #walk-photo{margin-top:22px;width:min(100%,310px,43dvh)}
+ #walk .primary,#walk-controls>button.walk-target{width:100%;min-width:0}
+ #walk .rom-row{grid-template-columns:minmax(0,1fr) auto}
+ #walk #library .game-row.manageable{gap:4px 8px}
+ #walk #library .manage-save{font-size:13px;padding:9px}
+ #walk #library .game-row strong{overflow-wrap:anywhere}
+ #walk .walk-actions{gap:4px 16px}
+}

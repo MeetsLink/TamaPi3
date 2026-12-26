@@ -1,0 +1,32 @@
+TamaPi³ 修改与来源记录
+整理于 2026-12-25，适用于随包 BUILD.json 标示的构建。
+
+本项目的网页、转换器和设备启动器按 GNU GPL 第 3 版提供。其他组件保留各自许可和版权。开发者可获取源码、修改、重新构建并再分发，具体条件见各许可正文。没有对用户提供的原版游戏、芯片数据、存档或商标进行再许可。
+
+项目中的主要改动
+
+TamaPi³ 1.0 包含整机备份恢复、刷机救援图解、入门与兼容性说明。公仔数据改为后台读取和校验。对应的项目源码与 GNU 工具链源码见同一版本的发布附件。
+https://github.com/MeetsLink/TamaPi3/releases/tag/v1.0
+
+网页教程中的三张开发板实物照片由项目方自行拍摄，使用图像生成工具清理反光、噪点与边缘，修整后的图片位于 web/public/guide。设备上的商标及标识归各自权利人所有。
+
+• Paramix Studio 与 tamaemu 提供了设备模型及参考 CPU。基线版本 db6482c7718a47f18ab22d676243f94f162ec8c5。TamaPi³ 接入了 ROM 分页、运行轨迹、原生模块、音频、时钟和会话存取。修改及适配代码见 third_party/paramix、runtime、converter 和 tools。
+https://github.com/mameise/Paramix-Studio
+https://github.com/maragotchi/tamaemu
+
+• Tama-Go 的启动器模块和浏览器预览共用独立 C11 解释器。用户镜像由解释器直接执行。模块保留旧存档迁移接口，新增浏览器和实机一致性测试。
+
+• ES8311 驱动保留 Espressif 的寄存器实现，通信层使用项目适配的 ESP-IDF I²C 接口。原始版权为 2015–2022 Espressif Systems (Shanghai) CO LTD。ESP-IDF 5.4.3 和 elf_loader 2.1.0 由项目构建脚本按版本取得。启动器使用的无线二进制库来自 Espressif 发布的 SDK。Mbed TLS 在本构建中采用 Apache 2.0 许可选项。
+https://github.com/espressif/esp-idf/releases/tag/v5.4.3
+https://components.espressif.com/components/espressif/elf_loader/versions/2.1.0
+
+• 网页使用未修改的 Pyodide 0.27.7 发行文件。对应源码与补丁可按 MPL 2.0 获取。CPython 3.12.7 的授权声明另附。esptool-js 的加载器通过继承扩展，增加升级提示、设备检查和复位逻辑，未修改 npm 包本身。
+https://github.com/pyodide/pyodide/tree/0.27.7
+https://github.com/python/cpython/tree/v3.12.7
+https://github.com/espressif/esptool-js/tree/v0.7.1
+
+• 网页编译器使用 Espressif GCC esp-14.2.0_20250730、binutils esp-2.43.1_20250730 和 Xtensa overlays ef3bd5ed567e363e714d32402e73f2be99f03cfe。web/tools/gnu 中的脚本替换 Xtensa 目标配置，配置 LTO 探测结果、路径映射和 Emscripten 构建选项。web/src/lto.js 在浏览器中处理链接插件的符号解析。GNU 压缩包保持原样，修改和重建步骤随项目源码分发。GMP、MPFR、MPC 可按所附脚本修改和重新链接。
+
+• 设备菜单与标题字形由 GNU Unifont 16.0.04 和扇尾胄黑 16 提取并转成设备位图。字体保留 OFL 1.1 和各自署名，不以原字体名发布修改字体。礼盒和设置图标的绘制程序在 tools 目录中。
+• 使用 Web Crypto 和 Mbed TLS 实现蓝牙管理。用户在开发板上核对并确认数字后，可通过加密连接安装游戏、管理存档和调整设备设置。
+• USB 和蓝牙支持 DEFLATE 无损画面传输。网页自动读取并缓存预览，优先处理用户的管理操作。

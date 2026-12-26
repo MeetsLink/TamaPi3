@@ -1,0 +1,12 @@
+{
+  "idfBinaries": {
+    "source": "https://github.com/espressif/esp-idf/releases/tag/v5.4.3",
+    "question": "核实固件中无线与 Xtensa 预编译库在 GPLv3 下的对应源码安排或适用例外。Apache 许可原文已收录。",
+    "resolution": "项目负责人已确认当前固件所用 ESP-IDF 5.4.3 无线及 Xtensa 预编译库可以随项目分发。保留随包许可和署名。此记录仅适用于本次核对的依赖。"
+  },
+  "guidePhotos": {
+    "source": "web/public/guide/",
+    "question": "核实教程中的开发板实物照片来源及分发范围。",
+    "resolution": "三张开发板实物照片均由项目方自行拍摄并提供给本项目发布。网站与源码包使用同一套经图像生成工具修整的照片。设备上的商标和标识归各自权利人所有。"
+  }
+}
